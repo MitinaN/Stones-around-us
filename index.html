@@ -1,1 +1,983 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2d5a4c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Камни вокруг нас — Интерактивный гид</title>
+    <style>
+        :root {
+            --primary: #2d5a4c;
+            --primary-light: #e6f0ed;
+            --accent: #d97736;
+            --bg: #f6f5f0;
+            --card: #ffffff;
+            --text: #1f292e;
+            --text-muted: #5f6c72;
+            --border: #e2dfd7;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --radius: 16px;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 85px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #23473c 0%, #366b5b 100%);
+            color: #fff;
+            padding: 20px 18px 22px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(35, 71, 60, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .progress-pill {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .module-header {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            background: #fff;
+        }
+
+        .module-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .module-card.completed .module-badge {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .module-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .module-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chevron {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+
+        .module-card.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        .module-body {
+            display: none;
+            padding: 0 16px 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .module-card.open .module-body {
+            display: block;
+        }
+
+        .theory-box {
+            background: #faf9f5;
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin: 14px 0;
+            font-size: 0.92rem;
+        }
+
+        .theory-box h3, .exp-box h3 {
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        .exp-box {
+            background: #fff8f3;
+            border: 1px solid #f5dec9;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 14px 0;
+            font-size: 0.92rem;
+        }
+
+        .exp-box h3 {
+            color: var(--accent);
+        }
+
+        .step-list, .theory-list {
+            padding-left: 18px;
+            margin: 8px 0;
+        }
+
+        .step-list li, .theory-list li {
+            margin-bottom: 6px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .tag.exp {
+            background: #fdebd8;
+            color: #b85d1e;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.85;
+        }
+
+        .btn.secondary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .btn.done-btn {
+            background: var(--success);
+        }
+
+        .guess-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .guess-num {
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 95px;
+        }
+
+        select {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc8be;
+            background: #fff;
+            font-size: 0.88rem;
+            color: var(--text);
+        }
+
+        .saved-msg {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: var(--success-bg);
+            color: var(--success);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .quiz-btn {
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .quiz-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .quiz-btn.wrong {
+            background: #ffebee;
+            border-color: #c62828;
+            color: #c62828;
+        }
+
+        .quiz-feedback {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+        }
+
+        .filter-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #fff;
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .stone-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .stone-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 14px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .stone-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stone-info h3 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .stone-type {
+            font-size: 0.78rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .stone-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .stone-props {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .prop-badge {
+            font-size: 0.74rem;
+            background: var(--bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: var(--text);
+        }
+
+        .diary-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .diary-card h3 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .compare-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .match-ok { color: var(--success); font-weight: 700; }
+        .match-no { color: #c62828; font-weight: 600; }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            z-index: 200;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 16px;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <div>
+            <h1>Камни вокруг нас</h1>
+            <p>Домашняя лаборатория юного геолога</p>
+        </div>
+        <div class="progress-pill" id="progressPill">0 / 5 модулей</div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ВКЛАДКА 1: МАРШРУТ -->
+    <div id="tab-route" class="tab-content active">
+
+        <!-- МОДУЛЬ 1 -->
+        <div class="module-card open" id="mod-1">
+            <div class="module-header" onclick="toggleModule('mod-1')">
+                <div class="module-title-wrap">
+                    <div class="module-badge">1</div>
+                    <div>
+                        <h2>Знакомство с миром камней</h2>
+                        <div class="module-subtitle">Теория + Эксперимент №1 (15 образцов)</div>
+                    </div>
+                </div>
+                <div class="chevron">▼</div>
+            </div>
+            <div class="module-body">
+                <div class="theory-box">
+                    <span class="tag">Теория</span>
+                    <h3>Что такое «камень» на языке науки?</h3>
+                    <p>В жизни мы называем камнем всё твёрдое под ногами. Но геологи делят камни на две главные группы:</p>
+                    <ul class="theory-list">
+                        <li><strong>Минерал</strong> — природное вещество с однородным составом и кристаллической решёткой (например, <em>кварц</em> или <em>соль</em>). Как чистый ингредиент на кухне.</li>
+                        <li><strong>Горная порода</strong> — «пирог», состоящий из одного или нескольких минералов. Бывают <em>магматические</em> (из застывшей лавы, как гранит), <em>осадочные</em> (из древних ракушек и ила, как мел и ракушечник) и <em>метаморфические</em> (изменившиеся глубоко под землёй под давлением, как златолит).</li>
+                    </ul>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Эксперимент №1</span>
+                    <h3>Слепое знакомство: угадай 15 образцов</h3>
+                    <p style="margin-bottom: 10px;">Достань из коробки все 15 пакетиков с камнями. Не подглядывая в каталог, рассмотри каждый образец и запиши свою гипотезу: что это за камень?</p>
+                    <div id="guessContainer"></div>
+                    <button class="btn secondary" onclick="saveGuesses()">Сохранить мои гипотезы в дневник</button>
+                    <div class="saved-msg" id="guessSavedMsg">✔ Гипотезы сохранены! Сверить их можно будет во вкладке «Дневник» после прохождения курса.</div>
+                </div>
+
+                <button class="btn" id="btn-mod-1" onclick="completeModule('mod-1')">Отметить Модуль 1 пройденным</button>
+            </div>
+        </div>
+
+        <!-- МОДУЛЬ 2 -->
+        <div class="module-card" id="mod-2">
+            <div class="module-header" onclick="toggleModule('mod-2')">
+                <div class="module-title-wrap">
+                    <div class="module-badge">2</div>
+                    <div>
+                        <h2>Загадки воды и плотность</h2>
+                        <div class="module-subtitle">Эксперименты №2 и №3 (Лава и янтарь)</div>
+                    </div>
+                </div>
+                <div class="chevron">▼</div>
+            </div>
+            <div class="module-body">
+                <div class="exp-box">
+                    <span class="tag exp">Эксперимент №2</span>
+                    <h3>Все ли камни тонут в воде?</h3>
+                    <p><strong>Понадобится:</strong> прозрачный стакан с обычной водой, гранит, ракушечник, вулканическая лава и искусственная пемза.</p>
+                    <ol class="step-list">
+                        <li>Опусти по очереди образцы в стакан с пресной водой.</li>
+                        <li>Понаблюдай за крымским ракушечником: из него побегут пузырьки воздуха, но он утонет.</li>
+                        <li>Опусти вулканическую лаву и пемзу — они останутся плавать на поверхности!</li>
+                    </ol>
+                    <p><strong>Почему так?</strong> Когда вулкан извергается, газы вспенивают лаву. Она застывает с миллионами закрытых воздушных пузырьков внутри — средняя плотность такого камня меньше плотности воды.</p>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Эксперимент №3</span>
+                    <h3>Секрет янтаря в солёной воде</h3>
+                    <p><strong>Понадобится:</strong> кусочек янтаря, крупная морская соль из набора, ложка и стакан воды.</p>
+                    <ol class="step-list">
+                        <li>Опусти янтарь в стакан с пресной водой — он медленно опустится на дно (его плотность чуть больше 1 г/см³).</li>
+                        <li>Достань янтарь, высыпь в воду 3–4 чайные ложки морской соли из набора и тщательно размешай.</li>
+                        <li>Снова опусти янтарь — теперь он всплывёт!</li>
+                    </ol>
+                    <p><strong>Вывод:</strong> Солёная вода плотнее пресной. Именно поэтому Балтийское море легко выносит лёгкий янтарь на берег после штормов.</p>
+                </div>
+
+                <button class="btn" id="btn-mod-2" onclick="completeModule('mod-2')">Отметить Модуль 2 пройденным</button>
+            </div>
+        </div>
+
+        <!-- МОДУЛЬ 3 -->
+        <div class="module-card" id="mod-3">
+            <div class="module-header" onclick="toggleModule('mod-3')">
+                <div class="module-title-wrap">
+                    <div class="module-badge">3</div>
+                    <div>
+                        <h2>Скрытые суперсилы камней</h2>
+                        <div class="module-subtitle">Шкала Мооса, УФ-свет и магнетизм</div>
+                    </div>
+                </div>
+                <div class="chevron">▼</div>
+            </div>
+            <div class="module-body">
+                <div class="theory-box">
+                    <span class="tag">Теория</span>
+                    <h3>Шкала твёрдости Мооса (от 1 до 10)</h3>
+                    <p>Твёрдость в геологии — это способность одного минерала поцарапать другой. Эталоны от самого мягкого к твёрдому: 1 — тальк (и мел), 2 — гипс, 3 — кальцит, 4 — флюорит, 5 — апатит, 6 — полевой шпат, 7 — кварц, 8 — топаз, 9 — корунд, 10 — алмаз.</p>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Практика 3.1</span>
+                    <h3>Кто кого поцарапает?</h3>
+                    <ol class="step-list">
+                        <li>Попробуй провести по бумаге <strong>мелом</strong> и <strong>шунгитом</strong> — они мягкие и оставляют след.</li>
+                        <li>Попробуй аккуратно поцарапать ногтем <strong>мел</strong> (получится, твёрдость ~1–2) и <strong>кварц</strong> (ноготь скользит без следа).</li>
+                        <li>Попробуй поцарапать кусочком <strong>кварца</strong> (7) плотный <strong>лемезит</strong> или <strong>серпентин</strong> — кварц оставит на них царапину!</li>
+                    </ol>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Эксперимент 3.2</span>
+                    <h3>УФ-фонарик и невидимый свет</h3>
+                    <p>Выключи свет в комнате и посвети ультрафиолетовым фонариком на образцы и бусины:</p>
+                    <ul class="theory-list">
+                        <li><strong>Бусины флюорита:</strong> начинают светиться таинственным сине-фиолетовым светом (явление <em>флюоресценции</em> назвали именно в честь флюорита).</li>
+                        <li><strong>Янтарь:</strong> даёт мягкое голубовато-зелёное или молочное свечение.</li>
+                        <li><strong>Огненный камень (лабрадорит):</strong> при дневном свете вспыхивает оранжевым огнём (<em>иризация</em>), а в УФ может показывать светящиеся вкрапления полевого шпата.</li>
+                    </ul>
+                </div>
+
+                <div class="theory-box">
+                    <span class="tag">Теория</span>
+                    <h3>Магнитные свойства камней</h3>
+                    <p>Некоторые минералы содержат железо и ведут себя как природные магниты (например, <em>магнетит</em>). А вот <strong>настоящий гематит</strong>, хоть и состоит из оксида железа, к обычному магниту <strong>не притягивается</strong>! Этим пользуются для проверки подделок.</p>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Практика 3.3</span>
+                    <h3>Тест магнитом на двух видах гематита</h3>
+                    <p>Поднеси магнит по очереди к бусинам гематита из набора:</p>
+                    <ul class="theory-list">
+                        <li><strong>Гематит из прессованной крошки (немагнитный):</strong> не реагирует на магнит.</li>
+                        <li><strong>Магнитный гематит (гематин):</strong> сильно притягивается — это искусственная имитация на основе феррита бария.</li>
+                    </ul>
+                    <p style="margin-top:8px; font-weight:600;">Мини-проверка: Если бусина «гематита» намертво липнет к магниту, это...</p>
+                    <div class="quiz-options">
+                        <button class="quiz-btn" onclick="checkQuiz(this, false, 'fb-mag')">100% редкий природный гематит</button>
+                        <button class="quiz-btn" onclick="checkQuiz(this, true, 'fb-mag')">Искусственная магнитная имитация (гематин)</button>
+                    </div>
+                    <div class="quiz-feedback" id="fb-mag"></div>
+                </div>
+
+                <button class="btn" id="btn-mod-3" onclick="completeModule('mod-3')">Отметить Модуль 3 пройденным</button>
+            </div>
+        </div>
+
+        <!-- МОДУЛЬ 4 -->
+        <div class="module-card" id="mod-4">
+            <div class="module-header" onclick="toggleModule('mod-4')">
+                <div class="module-title-wrap">
+                    <div class="module-badge">4</div>
+                    <div>
+                        <h2>Юный геммолог: правда или подделка?</h2>
+                        <div class="module-subtitle">Лупа, разбитые бусины и король-кварц</div>
+                    </div>
+                </div>
+                <div class="chevron">▼</div>
+            </div>
+            <div class="module-body">
+                <div class="theory-box">
+                    <span class="tag">Теория</span>
+                    <h3>Все ли камни в украшениях натуральные?</h3>
+                    <p>Редкие камни (например, бирюзу) часто подделывают: берут дешёвый белый минерал (говлит или магнезит), пластик или прессованную крошку и окрашивают снаружи.</p>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Практика 4.1</span>
+                    <h3>Разбитые бусины и лупа</h3>
+                    <p>Возьми лупу, целую и расколотую бусину <strong>имитации бирюзы</strong>:</p>
+                    <ol class="step-list">
+                        <li>Посмотри на свежий скол внутри бусины: она <strong>белая</strong>! Голубая краска лежит только тонким слоем снаружи и затекла в трещинки.</li>
+                        <li>Сравни с бусиной <strong>натуральной яшмы</strong> — у настоящего камня рисунок и цвет уходят вглубь.</li>
+                    </ol>
+                </div>
+
+                <div class="theory-box">
+                    <span class="tag">Спецтема</span>
+                    <h3>Кварц — король камней</h3>
+                    <p>Кварц — главный строитель земной коры. Он входит в состав гранита, златолита и обычного песка. В зависимости от примесей он бывает прозрачным (горный хрусталь), фиолетовым (аметист), розовым или плотным и узорчатым, как <strong>яшма</strong>.</p>
+                </div>
+
+                <div class="exp-box">
+                    <span class="tag exp">Практика 4.2</span>
+                    <h3>Опыт с чёрной линией и бусиной кварца</h3>
+                    <ol class="step-list">
+                        <li>Нарисуй на белом листе бумаги тонкую чёрную линию.</li>
+                        <li>Положи сверху прозрачную бусину кварца и посмотри сквозь неё, медленно вращая бусину.</li>
+                        <li><strong>Что происходит:</strong> бусина работает как линза, преломляя и искривляя линию, а у чистого природного кристалла кварца при определённом повороте можно заметить лёгкое <em>двойное лучепреломление</em> (раздвоение контура линии).</li>
+                    </ol>
+                </div>
+
+                <button class="btn" id="btn-mod-4" onclick="completeModule('mod-4')">Отметить Модуль 4 пройденным</button>
+            </div>
+        </div>
+
+        <!-- МОДУЛЬ 5 -->
+        <div class="module-card" id="mod-5">
+            <div class="module-header" onclick="toggleModule('mod-5')">
+                <div class="module-title-wrap">
+                    <div class="module-badge">5</div>
+                    <div>
+                        <h2>Финал: создай свой браслет</h2>
+                        <div class="module-subtitle">Сборка талисмана из бусин набора</div>
+                    </div>
+                </div>
+                <div class="chevron">▼</div>
+            </div>
+            <div class="module-body">
+                <div class="exp-box">
+                    <span class="tag exp">Мастер-класс</span>
+                    <h3>Собираем браслет своими руками</h3>
+                    <p>Теперь, когда ты знаешь тайны каждого минерала, собери свой собственный браслет из бусин <strong>яшмы, флюорита, кварца и гематита</strong>:</p>
+                    <ol class="step-list">
+                        <li><strong>Выложи узор:</strong> разложи бусины на столе или ткани в красивом порядке, приложив к запястью, чтобы подобрать нужную длину.</li>
+                        <li><strong>Нанизывание:</strong> аккуратно надень бусины на эластичную нить (резинку) из набора.</li>
+                        <li><strong>Надёжный узел:</strong> завяжи двойной или тройной хирургический узел, слегка потянув концы резинки в разные стороны, чтобы узел затянулся.</li>
+                        <li><strong>Спрячь узелок:</strong> аккуратно протяни узел внутрь отверстия соседней крупной бусины (например, яшмы или флюорита) и обрежь лишние кончики.</li>
+                    </ol>
+                </div>
+
+                <button class="btn secondary" onclick="switchTab('diary'); renderComparison();">Сверить мои гипотезы из Эксперимента №1 →</button>
+                <button class="btn" id="btn-mod-5" onclick="completeModule('mod-5')">Завершить весь курс!</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ВКЛАДКА 2: КАТАЛОГ -->
+    <div id="tab-catalog" class="tab-content">
+        <div class="filter-bar">
+            <button class="filter-chip active" onclick="filterCatalog('all', this)">Все (21)</button>
+            <button class="filter-chip" onclick="filterCatalog('sample', this)">15 образцов</button>
+            <button class="filter-chip" onclick="filterCatalog('mineral', this)">Минералы</button>
+            <button class="filter-chip" onclick="filterCatalog('rock', this)">Горные породы</button>
+            <button class="filter-chip" onclick="filterCatalog('bead', this)">Бусины</button>
+        </div>
+        <div class="stone-grid" id="stoneGrid"></div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ДНЕВНИК -->
+    <div id="tab-diary" class="tab-content">
+        <div class="diary-card">
+            <h3>Дневник юного геолога</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">Здесь хранятся твои ответы из Эксперимента №1 («Слепое знакомство»). Нажми кнопку ниже, чтобы сравнить свои догадки с правильными названиями.</p>
+            <button class="btn" onclick="renderComparison()">Сверить мои гипотезы с ответами</button>
+            <div id="comparisonResult" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="diary-card">
+            <h3>Сброс прогресса</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Если набор передаётся другому исследователю, можно очистить все отметки и начать заново.</p>
+            <button class="btn secondary" onclick="resetAll()">Очистить дневник и начать заново</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<nav>
+    <button class="nav-btn active" id="nav-route" onclick="switchTab('route')">
+        <span class="nav-icon">🧭</span>
+        <span>Маршрут</span>
+    </button>
+    <button class="nav-btn" id="nav-catalog" onclick="switchTab('catalog')">
+        <span class="nav-icon">💎</span>
+        <span>Камни и бусины</span>
+    </button>
+    <button class="nav-btn" id="nav-diary" onclick="switchTab('diary')">
+        <span class="nav-icon">📓</span>
+        <span>Дневник</span>
+    </button>
+</nav>
+
+<script>
+    const catalogData = [
+        { id: 1, name: "Мел", category: "sample", typeGroup: "rock", typeLabel: "Осадочная порода", color: "#90a4ae", icon: "1",
+          desc: "Мягкий белый известняк, состоящий из миллиардов микроскопических раковин древних морских организмов.",
+          props: ["Твёрдость: 1 (очень мягкий)", "Оставляет след", "Тонет"] },
+        { id: 2, name: "Кварц", category: "sample", typeGroup: "mineral", typeLabel: "Минерал (SiO₂)", color: "#78909c", icon: "2",
+          desc: "Один из главных минералов Земли. Твёрдый, блестящий, легко царапает стекло и более мягкие породы.",
+          props: ["Твёрдость: 7 по Моосу", "Царапает сталь", "Немагнитный"] },
+        { id: 3, name: "Соль морская крупная (Галит)", category: "sample", typeGroup: "mineral", typeLabel: "Минерал (NaCl)", color: "#4dd0e1", icon: "3",
+          desc: "Природный минерал галит. Образует кристаллы кубической формы и полностью растворяется в воде.",
+          props: ["Твёрдость: 2–2,5", "Растворима", "Для опыта с янтарём"] },
+        { id: 4, name: "Янтарь", category: "sample", typeGroup: "mineral", typeLabel: "Органический минералоид", color: "#f57c00", icon: "4",
+          desc: "Окаменевшая смола древних хвойных деревьев. Тёплый на ощупь, лёгкий, светится в ультрафиолете.",
+          props: ["Всплывает в солёной воде", "Светится в УФ", "Твёрдость: 2–2,5"] },
+        { id: 5, name: "Песок (кварцевый)", category: "sample", typeGroup: "rock", typeLabel: "Рыхлая осадочная порода", color: "#d4a359", icon: "5",
+          desc: "Мелкие обломки разрушенных горных пород, состоящие в основном из окатанных зёрен кварца.",
+          props: ["Сыпучий", "Состоит из кварца", "Твёрдость зёрен: 7"] },
+        { id: 6, name: "Вулканическая лава (пемза)", category: "sample", typeGroup: "rock", typeLabel: "Магматическая порода", color: "#5d4037", icon: "6",
+          desc: "Вспененная газами и быстро застывшая при извержении лава с множеством закрытых воздушных пор.",
+          props: ["Не тонет в воде!", "Пористая", "Вулканическая"] },
+        { id: 7, name: "Искусственная пемза", category: "sample", typeGroup: "rock", typeLabel: "Искусственный материал", color: "#8d6e63", icon: "7",
+          desc: "Созданный человеком пористый материал (вспененное стекло или полимер) для сравнения с природной лавой.",
+          props: ["Плавает в воде", "Создана человеком", "Однородные поры"] },
+        { id: 8, name: "Гранит серый", category: "sample", typeGroup: "rock", typeLabel: "Магматическая порода", color: "#607d8b", icon: "8",
+          desc: "Классический пример смеси минералов: в нём видны зёрна серого кварца, светлого полевого шпата и чёрной слюды.",
+          props: ["Зернистый", "Твёрдый (6–7)", "Смесь 3 минералов"] },
+        { id: 9, name: "Златолит", category: "sample", typeGroup: "rock", typeLabel: "Метаморфическая порода", color: "#afb42b", icon: "9",
+          desc: "Природный кварцит с мелкими чешуйками слюды, которые придают камню красивый золотисто-искристый блеск.",
+          props: ["Очень твёрдый (~7)", "Искрится на солнце", "Кварцит + слюда"] },
+        { id: 10, name: "Крымский ракушечник", category: "sample", typeGroup: "rock", typeLabel: "Осадочная порода", color: "#c5a880", icon: "10",
+          desc: "Пористый известняк, спрессованный из целых и дроблёных раковин древнего моря. В воде выпускает пузырьки и тонет.",
+          props: ["Видны ракушки", "Открытые поры", "Мягкий (~3)"] },
+        { id: 11, name: "Лемезит", category: "sample", typeGroup: "rock", typeLabel: "Осадочная порода (Урал)", color: "#7b3f3f", icon: "11",
+          desc: "Плотный уральский строматолитовый известняк вишнёво-коричневого оттенка. Слоистый на вид, но очень крепкий.",
+          props: ["Уральский камень", "Слоистый узор", "Твёрдость: ~3,5–4"] },
+        { id: 12, name: "Обсидиан", category: "sample", typeGroup: "mineral", typeLabel: "Вулканическое стекло", color: "#263238", icon: "12",
+          desc: "Лава, остывшая настолько быстро, что кристаллы не успели вырасти. Имеет стеклянный блеск и острый раковистый скол.",
+          props: ["Твёрдость: 5–5,5", "Стеклянный блеск", "Вулканический"] },
+        { id: 13, name: "Серпентин (змеевик)", category: "sample", typeGroup: "rock", typeLabel: "Метаморфическая порода / минерал", color: "#388e3c", icon: "13",
+          desc: "Зелёный поделочный камень с пятнистым рисунком, напоминающим кожу змеи.",
+          props: ["Твёрдость: 2,5–4", "Зелёный узор", "Царапается кварцем"] },
+        { id: 14, name: "Шунгит", category: "sample", typeGroup: "rock", typeLabel: "Древняя углеродистая порода", color: "#212121", icon: "14",
+          desc: "Чёрный камень из Карелии, богатый углеродом. Оставляет чёрный след на бумаге и проводит электрический ток.",
+          props: ["Пачкает руки", "Проводит ток", "Твёрдость: 3,5–4"] },
+        { id: 15, name: "Огненный камень (Лабрадорит)", category: "sample", typeGroup: "mineral", typeLabel: "Минерал (полевой шпат)", color: "#e65100", icon: "15",
+          desc: "Обладает яркой иризацией — при повороте под лучом света вспыхивает внутренним оранжево-красным огнём.",
+          props: ["Эффект иризации", "Твёрдость: 6–6,5", "Интересен в УФ"] },
+
+        { id: 16, name: "Бусины: Кварц прозрачный", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Натуральный минерал", color: "#546e7a", icon: "🔮",
+          desc: "Горный хрусталь. Преломляет чёрную линию на бумаге как линза и показывает двойное лучепреломление.",
+          props: ["Опыт с линией", "Твёрдость: 7", "Для браслета"] },
+        { id: 17, name: "Бусины: Яшма", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Скрытокристаллический кварц", color: "#a14a3b", icon: "🔴",
+          desc: "Плотная узорчатая разновидность кварца с примесями железа. Рисунок проходит через всю глубину камня.",
+          props: ["Семейство кварца", "Твёрдость: 6,5–7", "Для браслета"] },
+        { id: 18, name: "Бусины: Флюорит", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Натуральный минерал", color: "#5e35b1", icon: "🟣",
+          desc: "Разноцветный минерал, который ярко светится в темноте под лучом УФ-фонарика.",
+          props: ["Ярко светится в УФ", "Твёрдость: 4", "Для браслета"] },
+        { id: 19, name: "Бусины: Гематит (немагнитный)", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Из прессованной крошки", color: "#455a64", icon: "⚫",
+          desc: "Тяжёлые бусины с металлическим блеском. Настоящий гематит не притягивается обычным магнитом.",
+          props: ["Не липнет к магниту", "Тяжёлый", "Для браслета"] },
+        { id: 20, name: "Бусины: Гематин (магнитная имитация)", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Искусственный феррит", color: "#37474f", icon: "🧲",
+          desc: "Искусственный материал (феррит бария), созданный под вид гематита. Сильно притягивается к магниту.",
+          props: ["Липнет к магниту!", "Имитация", "Для сравнения"] },
+        { id: 21, name: "Бусины: Бирюза (имитация)", category: "bead", typeGroup: "bead", typeLabel: "Бусины • Окрашенная имитация", color: "#00897b", icon: "🔍",
+          desc: "На расколотой бусине под лупой видно, что внутри она белая, а краска лежит только сверху и в трещинках.",
+          props: ["Опыт с лупой", "Белая внутри", "Имитация"] }
+    ];
+
+    const samplesOnly = catalogData.filter(item => item.category === "sample");
+
+    function initGuessForm() {
+        const container = document.getElementById("guessContainer");
+        const saved = JSON.parse(localStorage.getItem("stone_guesses") || "{}");
+        const sortedNames = [...samplesOnly].map(s => s.name).sort();
+
+        let html = "";
+        samplesOnly.forEach(sample => {
+            const currentVal = saved[sample.id] || "";
+            html += `
+                <div class="guess-row">
+                    <span class="guess-num">Образец №${sample.id}</span>
+                    <select id="guess-${sample.id}">
+                        <option value="">— Выбери вариант —</option>
+                        ${sortedNames.map(name => `<option value="${name}" ${currentVal === name ? "selected" : ""}>${name}</option>`).join("")}
+                    </select>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function saveGuesses() {
+        const guesses = {};
+        samplesOnly.forEach(sample => {
+            const val = document.getElementById(`guess-${sample.id}`).value;
+            if (val) guesses[sample.id] = val;
+        });
+        localStorage.setItem("stone_guesses", JSON.stringify(guesses));
+        const msg = document.getElementById("guessSavedMsg");
+        msg.style.display = "block";
+        setTimeout(() => msg.style.display = "none", 4000);
+    }
+
+    function renderComparison() {
+        const saved = JSON.parse(localStorage.getItem("stone_guesses") || "{}");
+        const box = document.getElementById("comparisonResult");
+        let correctCount = 0;
+        let html = "";
+
+        samplesOnly.forEach(sample => {
+            const userGuess = saved[sample.id] || "Не выбрано";
+            const isMatch = userGuess === sample.name;
+            if (isMatch) correctCount++;
+
+            html += `
+                <div class="compare-item">
+                    <strong>Образец №${sample.id}:</strong> твой ответ — <em>${userGuess}</em><br>
+                    Правильно: <span class="${isMatch ? 'match-ok' : 'match-no'}">${sample.name} ${isMatch ? '✔' : '✖'}</span>
+                </div>
+            `;
+        });
+
+        box.innerHTML = `
+            <div style="padding:10px; background:var(--primary-light); border-radius:10px; margin-bottom:10px; font-weight:700; color:var(--primary);">
+                Угадано: ${correctCount} из ${samplesOnly.length} образцов!
+            </div>
+        ` + html;
+    }
+
+    function renderCatalog(filter = "all") {
+        const grid = document.getElementById("stoneGrid");
+        const list = catalogData.filter(item => {
+            if (filter === "all") return true;
+            if (filter === "sample") return item.category === "sample";
+            if (filter === "bead") return item.category === "bead";
+            return item.typeGroup === filter;
+        });
+
+        grid.innerHTML = list.map(item => `
+            <div class="stone-card">
+                <div class="stone-icon" style="background:${item.color}">${item.icon}</div>
+                <div class="stone-info">
+                    <h3>${item.name}</h3>
+                    <div class="stone-type">${item.typeLabel}</div>
+                    <div class="stone-desc">${item.desc}</div>
+                    <div class="stone-props">
+                        ${item.props.map(p => `<span class="prop-badge">${p}</span>`).join("")}
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function filterCatalog(filter, btn) {
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderCatalog(filter);
+    }
+
+    function toggleModule(id) {
+        document.getElementById(id).classList.toggle("open");
+    }
+
+    function completeModule(id) {
+        let completed = JSON.parse(localStorage.getItem("stone_completed") || "[]");
+        if (!completed.includes(id)) {
+            completed.push(id);
+            localStorage.setItem("stone_completed", JSON.stringify(completed));
+        }
+        updateProgressUI();
+    }
+
+    function updateProgressUI() {
+        const completed = JSON.parse(localStorage.getItem("stone_completed") || "[]");
+        document.getElementById("progressPill").textContent = `${completed.length} / 5 модулей`;
+
+        ["mod-1", "mod-2", "mod-3", "mod-4", "mod-5"].forEach(id => {
+            const card = document.getElementById(id);
+            const btn = document.getElementById("btn-" + id);
+            if (completed.includes(id)) {
+                card.classList.add("completed");
+                btn.textContent = "✔ Модуль пройден";
+                btn.classList.add("done-btn");
+            }
+        });
+    }
+
+    function checkQuiz(btn, isCorrect, feedbackId) {
+        const parent = btn.parentElement;
+        parent.querySelectorAll(".quiz-btn").forEach(b => {
+            b.classList.remove("correct", "wrong");
+        });
+        btn.classList.add(isCorrect ? "correct" : "wrong");
+        const fb = document.getElementById(feedbackId);
+        fb.style.display = "block";
+        fb.style.color = isCorrect ? "var(--success)" : "#c62828";
+        fb.textContent = isCorrect
+            ? "Верно! Природный гематит не магнитится, а вот искусственный гематин притягивается."
+            : "Не совсем так. Настоящий гематит к обычному магниту не липнет — магнитится именно имитация.";
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById("tab-" + tabName).classList.add("active");
+        document.getElementById("nav-" + tabName).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAll() {
+        if (confirm("Точно очистить все ответы и прогресс?")) {
+            localStorage.removeItem("stone_guesses");
+            localStorage.removeItem("stone_completed");
+            location.reload();
+        }
+    }
+
+    initGuessForm();
+    renderCatalog();
+    updateProgressUI();
+</script>
+
+</body>
+</html>
